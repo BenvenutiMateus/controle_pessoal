@@ -11,3 +11,4 @@ __pycache__/
 *.pyc
 *.pyo
 streamlit_output.log
+.env.local
