@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f6">
+  <title>Controle Pessoal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #263a35;
+      --muted: #71827c;
+      --line: #e5eee9;
+      --surface: #fff;
+      --mint: #e8f4ef;
+      --green: #57977d;
+      --red: #b65555;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #f8faf9;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+    }
+
+    .auth-card {
+      width: min(100%, 430px);
+      padding: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px #263a3510;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: var(--mint);
+      font-size: 1.45rem;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    .auth-card h1 {
+      margin: 1rem 0 .4rem;
+      font-size: 1.55rem;
+    }
+
+    .muted,
+    .hint {
+      color: var(--muted);
+    }
+
+    .hint {
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .tabs,
+    .nav {
+      display: flex;
+      gap: .45rem;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      margin: 1.25rem 0;
+      padding: .3rem;
+      background: #f5f8f6;
+      border-radius: 12px;
+    }
+
+    .tabs button {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tabs button.active {
+      color: var(--ink);
+      background: white;
+      box-shadow: 0 1px 5px #263a3512;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: auto;
+      padding: 1.5rem;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+    }
+
+    .top-brand .brand-mark {
+      width: 40px;
+      height: 40px;
+    }
+
+    .top-brand h1 {
+      font-size: 1.15rem;
+      margin: 0;
+    }
+
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .nav {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav button {
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .nav button.active {
+      color: #fff;
+      background: var(--green);
+    }
+
+    .hero {
+      padding: 1.5rem;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #eaf6f0, #f3f0fa);
+      border: 1px solid #e1eee8;
+    }
+
+    .hero h2 {
+      margin: 0 0 .35rem;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 1rem 0;
+    }
+
+    .two-col {
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+      align-items: start;
+    }
+
+    .card,
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.1rem;
+      box-shadow: 0 8px 24px #364c4408;
+    }
+
+    .metric .label {
+      display: block;
+      color: var(--muted);
+      font-size: .85rem;
+      margin-bottom: .45rem;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.35rem;
+      overflow-wrap: anywhere;
+    }
+
+    .card h3 {
+      margin-bottom: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .85rem;
+    }
+
+    .field {
+      display: grid;
+      gap: .35rem;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: #52665e;
+      font-size: .88rem;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: .65rem .75rem;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #dce7e1;
+      border-radius: 10px;
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 3px solid #8fc8ae44;
+      border-color: var(--green);
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .65rem .9rem;
+      color: var(--ink);
+      background: #fff;
+      font-weight: 650;
+    }
+
+    .btn.primary {
+      color: #fff;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .btn.danger {
+      color: var(--red);
+    }
+
+    .btn.small {
+      padding: .4rem .6rem;
+      font-size: .84rem;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .notice {
+      margin: 1rem 0;
+      padding: .8rem 1rem;
+      border-radius: 12px;
+      line-height: 1.45;
+    }
+
+    .notice.error {
+      color: #8b3232;
+      background: #fff0ef;
+      border: 1px solid #f4d0cd;
+    }
+
+    .notice.success {
+      color: #28664d;
+      background: #edf8f2;
+      border: 1px solid #d4eadc;
+    }
+
+    .notice.info {
+      color: #425f69;
+      background: #eef6f8;
+      border: 1px solid #d9e9ee;
+    }
+
+    .list {
+      display: grid;
+      gap: .65rem;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .8rem;
+      padding: .85rem;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+    }
+
+    .list-item p {
+      margin: .2rem 0 0;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .list-item .item-actions {
+      display: flex;
+      gap: .4rem;
+      flex-shrink: 0;
+    }
+
+    .amount {
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .positive {
+      color: #438466;
+    }
+
+    .negative {
+      color: var(--red);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: .2rem .5rem;
+      border-radius: 99px;
+      font-size: .76rem;
+      background: #f1f5f3;
+      color: #53665e;
+    }
+
+    .progress {
+      height: 9px;
+      overflow: hidden;
+      background: #edf2ef;
+      border-radius: 99px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      background: #82b99f;
+      border-radius: inherit;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 1rem 0;
+      text-align: center;
+    }
+
+    .footer-note {
+      margin-top: 1.4rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        padding: 1rem;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .auth-card {
+        padding: 1.35rem;
+      }
+
+      .user-box {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: .3rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .list-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .list-item .item-actions {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section id="auth-view" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-mark" aria-hidden="true">💰</div>
+      <h1>Controle Pessoal</h1>
+      <p class="hint">Entre para acessar suas finanças, tarefas e rotinas.</p>
+      <div id="auth-notice" aria-live="polite"></div>
+      <div id="config-warning" class="notice info hidden">
+        Configure o endereço do projeto Supabase e a chave pública no workflow de publicação.
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="btn active" type="button" data-auth-mode="login">Entrar</button>
+        <button class="btn" type="button" data-auth-mode="signup">Criar conta</button>
+        <button class="btn" type="button" data-auth-mode="reset">Redefinir senha</button>
+      </div>
+      <form id="auth-form">
+        <div id="auth-name-field" class="field hidden">
+          <label for="auth-name">Nome</label>
+          <input id="auth-name" autocomplete="name" maxlength="80">
+        </div>
+        <div class="field" style="margin-top:.8rem">
+          <label for="auth-email">E-mail</label>
+          <input id="auth-email" type="email" autocomplete="username" required maxlength="254">
+        </div>
+        <div id="auth-password-field" class="field" style="margin-top:.8rem">
+          <label for="auth-password">Senha</label>
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="8">
+        </div>
+        <button id="auth-submit" class="btn primary" type="submit" style="width:100%;margin-top:1rem">Entrar</button>
+      </form>
+      <p class="hint" style="margin:1rem 0 0">Sua senha é gerenciada pelo Supabase Auth; ela não fica salva neste site.
+      </p>
+    </div>
+  </section>
+
+  <main id="app-view" class="shell hidden">
+    <header class="topbar">
+      <div class="top-brand">
+        <div class="brand-mark" aria-hidden="true">💰</div>
+        <h1>Controle Pessoal</h1>
+      </div>
+      <div class="user-box"><span id="user-email"></span><button id="logout" class="btn small"
+          type="button">Sair</button></div>
+    </header>
+    <nav class="nav" aria-label="Navegação principal">
+      <button class="btn active" type="button" data-page="dashboard">Visão geral</button>
+      <button class="btn" type="button" data-page="finances">Finanças</button>
+      <button class="btn" type="button" data-page="tasks">Tarefas</button>
+      <button class="btn" type="button" data-page="habits">Rotinas</button>
+    </nav>
+    <div id="app-notice" aria-live="polite"></div>
+    <section id="recovery-card" class="card hidden" style="margin-bottom:1rem">
+      <h3>Definir nova senha</h3>
+      <form id="recovery-form" class="form-grid">
+        <div class="field"><label for="recovery-password">Nova senha</label><input id="recovery-password"
+            type="password" minlength="8" autocomplete="new-password" required></div>
+        <div class="field" style="align-self:end"><button class="btn primary" type="submit">Atualizar senha</button>
+        </div>
+      </form>
+    </section>
+    <section id="page-content"></section>
+    <p class="footer-note">Dados protegidos por autenticação e políticas de acesso do Supabase.</p>
+  </main>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // O project URL e a chave anon são públicas; a proteção dos dados depende das políticas RLS.
+    const SUPABASE_URL = "__SUPABASE_URL__";
+    const SUPABASE_PUBLISHABLE_KEY = "__SUPABASE_PUBLISHABLE_KEY__";
+    const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.length > 20;
+    const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const content = $("#page-content");
+    const authNotice = $("#auth-notice");
+    const appNotice = $("#app-notice");
+    let authMode = "login";
+    let currentUser = null;
+    let currentPage = "dashboard";
+    let editingTransaction = null;
+    let recoveryMode = false;
+
+    const expenseCategories = ["Moradia", "Alimentação", "Transporte", "Saúde", "Educação", "Lazer", "Assinaturas", "Impostos", "Mercado", "Farmácia", "Outros"];
+    const incomeCategories = ["Salário", "Freelance", "Investimentos", "Vendas", "Reembolso", "Outros"];
+    const paymentMethods = ["Pix", "Cartão de Crédito", "Boleto", "Dinheiro", "Transferência"];
+    const frequencies = ["Único", "Semanal", "Mensal", "Anual"];
+    const isoDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const today = () => isoDate(new Date());
+    const money = value => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(value) || 0);
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    const monthStart = (offset = 0) => {
+      const date = new Date();
+      date.setDate(1);
+      date.setMonth(date.getMonth() + offset);
+      return isoDate(date);
+    };
+    const nextMonth = (offset = 0) => {
+      const date = new Date();
+      date.setDate(1);
+      date.setMonth(date.getMonth() + offset + 1);
+      return isoDate(date);
+    };
+
+    function showNotice(target, message, type = "info") {
+      target.innerHTML = message ? `<div class="notice ${type}" role="status">${escapeHtml(message)}</div>` : "";
+    }
+    function reportError(error) {
+      console.error(error);
+      showNotice(appNotice, error?.message || "Não foi possível concluir a operação.", "error");
+    }
+    async function runAction(action) {
+      try {
+        await action();
+      } catch (error) {
+        reportError(error);
+      }
+    }
+    function optionList(values, selected = "") {
+      return values.map(value => `<option value="${escapeHtml(value)}" ${value === selected ? "selected" : ""}>${escapeHtml(value)}</option>`).join("");
+    }
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.querySelectorAll("[data-auth-mode]").forEach(button => button.classList.toggle("active", button.dataset.authMode === mode));
+      $("#auth-name-field").classList.toggle("hidden", mode !== "signup");
+      $("#auth-password-field").classList.toggle("hidden", mode === "reset");
+      $("#auth-password").required = mode !== "reset";
+      $("#auth-password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+      $("#auth-submit").textContent = mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Enviar link de redefinição";
+      showNotice(authNotice, "");
+    }
+    function setAuthenticated(user) {
+      currentUser = user;
+      $("#auth-view").classList.toggle("hidden", Boolean(user));
+      $("#app-view").classList.toggle("hidden", !user);
+      if (user) {
+        $("#user-email").textContent = user.email || user.user_metadata?.name || "Conta";
+        $("#recovery-card").classList.toggle("hidden", !recoveryMode);
+        showNotice(appNotice, "");
+        renderPage();
+      } else {
+        $("#recovery-card").classList.add("hidden");
+        content.innerHTML = "";
+      }
+    }
+
+    document.querySelectorAll("[data-auth-mode]").forEach(button => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
+    $("#auth-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!supabase) {
+        showNotice(authNotice, "Configure SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY antes de usar o login.", "error");
+        return;
+      }
+      const email = $("#auth-email").value.trim();
+      const password = $("#auth-password").value;
+      const submit = $("#auth-submit");
+      submit.disabled = true;
+      try {
+        if (authMode === "login") {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        } else if (authMode === "signup") {
+          const name = $("#auth-name").value.trim();
+          const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name } } });
+          if (error) throw error;
+          if (!data.session) showNotice(authNotice, "Conta criada. Confirme seu e-mail pelo link enviado antes de entrar.", "success");
+        } else {
+          const redirectTo = window.location.href.split("#")[0].split("?")[0];
+          const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+          if (error) throw error;
+          showNotice(authNotice, "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.", "success");
+        }
+      } catch (error) {
+        showNotice(authNotice, error.message || "Falha na autenticação.", "error");
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    $("#logout").addEventListener("click", () => runAction(async () => {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    }));
+    $("#recovery-form").addEventListener("submit", event => runAction(async () => {
+      event.preventDefault();
+      const password = $("#recovery-password").value;
+      if (password.length < 8) throw new Error("A nova senha precisa ter pelo menos 8 caracteres.");
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      recoveryMode = false;
+      $("#recovery-card").classList.add("hidden");
+      $("#recovery-password").value = "";
+      showNotice(appNotice, "Senha atualizada com sucesso.", "success");
+    }));
+    document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => {
+      currentPage = button.dataset.page;
+      editingTransaction = null;
+      renderPage();
+    }));
+
+    async function rows(table, columns = "*", orderColumn = "created_at") {
+      const { data, error } = await supabase.from(table).select(columns).eq("user_id", currentUser.id).order(orderColumn, { ascending: false });
+      if (error) throw error;
+      return data || [];
+    }
+    async function saveRow(table, payload, id = null) {
+      const request = id
+        ? supabase.from(table).update(payload).eq("id", id).eq("user_id", currentUser.id)
+        : supabase.from(table).insert({ ...payload, user_id: currentUser.id });
+      const { error } = await request;
+      if (error) throw error;
+    }
+    async function deleteRow(table, id) {
+      const { error } = await supabase.from(table).delete().eq("id", id).eq("user_id", currentUser.id);
+      if (error) throw error;
+    }
+    async function renderPage() {
+      if (!currentUser || !supabase) return;
+      document.querySelectorAll("[data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === currentPage));
+      showNotice(appNotice, "");
+      content.innerHTML = `<div class="empty">Carregando seus dados…</div>`;
+      try {
+        if (currentPage === "dashboard") await renderDashboard();
+        if (currentPage === "finances") await renderFinances();
+        if (currentPage === "tasks") await renderTasks();
+        if (currentPage === "habits") await renderHabits();
+      } catch (error) {
+        content.innerHTML = "";
+        reportError(error);
+      }
+    }
+
+    async function renderDashboard() {
+      const [expenses, incomes, tasks, habits] = await Promise.all([
+        supabase.from("expenses").select("amount,paid_amount,status").eq("user_id", currentUser.id).gte("date", monthStart()).lt("date", nextMonth()),
+        supabase.from("incomes").select("amount").eq("user_id", currentUser.id).gte("date", monthStart()).lt("date", nextMonth()),
+        supabase.from("tasks").select("id,status,due_date,title").eq("user_id", currentUser.id),
+        supabase.from("habits").select("id,name,icon").eq("user_id", currentUser.id).eq("active", true)
+      ]);
+      for (const result of [expenses, incomes, tasks, habits]) if (result.error) throw result.error;
+      const expenseTotal = (expenses.data || []).reduce((sum, item) => sum + Number(item.amount), 0);
+      const incomeTotal = (incomes.data || []).reduce((sum, item) => sum + Number(item.amount), 0);
+      const pendingTasks = (tasks.data || []).filter(task => task.status !== "Concluída").length;
+      const habitRows = habits.data || [];
+      const { data: logs, error: logsError } = await supabase.from("habit_logs").select("habit_id,completed").eq("user_id", currentUser.id).eq("date", today());
+      if (logsError) throw logsError;
+      const done = (logs || []).filter(log => log.completed).length;
+      const chartMax = Math.max(expenseTotal, incomeTotal, 1);
+      content.innerHTML = `
+        <div class="hero"><h2>Olá, ${escapeHtml(currentUser.user_metadata?.name || currentUser.email?.split("@")[0] || "bem-vindo")} 🌿</h2><p>Seu resumo financeiro deste mês e o que está em andamento.</p></div>
+        <div class="grid metrics">
+          <div class="metric"><span class="label">Saldo do mês</span><strong>${money(incomeTotal - expenseTotal)}</strong></div>
+          <div class="metric"><span class="label">Receitas</span><strong class="positive">${money(incomeTotal)}</strong></div>
+          <div class="metric"><span class="label">Despesas</span><strong class="negative">${money(expenseTotal)}</strong></div>
+          <div class="metric"><span class="label">Tarefas em aberto</span><strong>${pendingTasks}</strong></div>
+        </div>
+        <div class="grid two-col">
+          <section class="card"><h3>Fluxo financeiro</h3>
+            <p class="muted">Receitas <strong>${money(incomeTotal)}</strong></p><div class="progress"><span style="width:${incomeTotal ? Math.max(5, incomeTotal / chartMax * 100) : 0}%"></span></div>
+            <p class="muted" style="margin-top:1rem">Despesas <strong>${money(expenseTotal)}</strong></p><div class="progress"><span style="width:${expenseTotal ? Math.max(5, expenseTotal / chartMax * 100) : 0}%;background:#c8b9df"></span></div>
+          </section>
+          <section class="card"><h3>Rotinas de hoje</h3>
+            <p>${done} de ${habitRows.length} concluídas</p><div class="progress"><span style="width:${habitRows.length ? done / habitRows.length * 100 : 0}%"></span></div>
+            <p class="hint" style="margin:.8rem 0 0">${habitRows.length ? habitRows.map(item => `${escapeHtml(item.icon)} ${escapeHtml(item.name)}`).join(" · ") : "Adicione sua primeira rotina na aba Rotinas."}</p>
+          </section>
+        </div>
+        <section class="card" style="margin-top:1rem"><h3>Próximas tarefas</h3>${(tasks.data || []).filter(task => task.status !== "Concluída").sort((a, b) => (a.due_date || "9999").localeCompare(b.due_date || "9999")).slice(0, 5).map(task => `<div class="list-item"><div><strong>${escapeHtml(task.title)}</strong><p>${task.due_date ? `Prazo: ${escapeHtml(task.due_date)}` : "Sem prazo"}</p></div><span class="badge">${escapeHtml(task.status)}</span></div>`).join("") || '<p class="empty">Nenhuma tarefa pendente.</p>'}</section>`;
+    }
+
+    async function renderFinances() {
+      const month = new Date().getMonth() + 1;
+      const [expenseResult, incomeResult] = await Promise.all([
+        supabase.from("expenses").select("*").eq("user_id", currentUser.id).gte("date", monthStart()).lt("date", nextMonth()).order("date", { ascending: false }),
+        supabase.from("incomes").select("*").eq("user_id", currentUser.id).gte("date", monthStart()).lt("date", nextMonth()).order("date", { ascending: false })
+      ]);
+      if (expenseResult.error) throw expenseResult.error;
+      if (incomeResult.error) throw incomeResult.error;
+      const items = [
+        ...(expenseResult.data || []).map(item => ({ ...item, kind: "expense" })),
+        ...(incomeResult.data || []).map(item => ({ ...item, kind: "income" }))
+      ].sort((a, b) => b.date.localeCompare(a.date));
+      const expenses = expenseResult.data || [];
+      const incomes = incomeResult.data || [];
+      const spent = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+      const paid = expenses.reduce((sum, item) => sum + Number(item.paid_amount || 0), 0);
+      const received = incomes.reduce((sum, item) => sum + Number(item.amount), 0);
+      content.innerHTML = `
+        <div class="hero"><h2>Finanças</h2><p>Receitas e despesas do mês ${String(month).padStart(2, "0")}.</p></div>
+        <div class="grid metrics">
+          <div class="metric"><span class="label">Receitas</span><strong class="positive">${money(received)}</strong></div>
+          <div class="metric"><span class="label">Despesas previstas</span><strong>${money(spent)}</strong></div>
+          <div class="metric"><span class="label">Pago</span><strong>${money(paid)}</strong></div>
+          <div class="metric"><span class="label">Em aberto</span><strong class="negative">${money(Math.max(spent - paid, 0))}</strong></div>
+        </div>
+        <div class="grid two-col">
+          <section class="card"><h3>${editingTransaction ? "Editar lançamento" : "Novo lançamento"}</h3>
+            <form id="transaction-form">
+              <input id="tx-id" type="hidden" value="${editingTransaction ? escapeHtml(editingTransaction.id) : ""}">
+              <div class="form-grid">
+                <div class="field"><label for="tx-kind">Tipo</label><select id="tx-kind"><option value="expense">Despesa</option><option value="income">Receita</option></select></div>
+                <div class="field"><label for="tx-date">Data</label><input id="tx-date" type="date" required value="${today()}"></div>
+                <div class="field"><label for="tx-description">Descrição</label><input id="tx-description" maxlength="120" required></div>
+                <div class="field"><label for="tx-amount">Valor (R$)</label><input id="tx-amount" type="number" min="0.01" step="0.01" required></div>
+                <div class="field"><label for="tx-category">Categoria</label><select id="tx-category"></select></div>
+                <div class="field" id="tx-payment-field"><label for="tx-payment">Método de pagamento</label><select id="tx-payment">${optionList(paymentMethods)}</select></div>
+                <div class="field" id="tx-status-field"><label for="tx-status">Status</label><select id="tx-status"><option>Pendente</option><option>Pago</option><option>Agendado</option><option>Cancelado</option></select></div>
+                <div class="field" id="tx-paid-field"><label for="tx-paid">Valor pago (R$)</label><input id="tx-paid" type="number" min="0" step="0.01" value="0"></div>
+                <div class="field"><label for="tx-frequency">Frequência</label><select id="tx-frequency">${optionList(frequencies)}</select></div>
+                <div class="field full"><label for="tx-notes">Observação</label><textarea id="tx-notes" maxlength="1000"></textarea></div>
+              </div>
+              <div class="actions"><button class="btn primary" type="submit">${editingTransaction ? "Salvar alterações" : "Salvar lançamento"}</button>${editingTransaction ? '<button class="btn" type="button" data-cancel-edit>Cancelar</button>' : ""}</div>
+            </form>
+          </section>
+          <section class="card"><h3>Lançamentos deste mês</h3><div class="list">${items.map(item => `
+            <div class="list-item">
+              <div><strong>${escapeHtml(item.description)}</strong><p>${escapeHtml(item.date)} · ${escapeHtml(item.category)} · <span class="badge">${item.kind === "income" ? "Receita" : escapeHtml(item.status)}</span></p></div>
+              <div class="item-actions"><span class="amount ${item.kind === "income" ? "positive" : "negative"}">${item.kind === "income" ? "+" : "−"}${money(item.amount)}</span>
+                <button class="btn small" type="button" data-edit-tx="${item.kind}:${escapeHtml(item.id)}" aria-label="Editar ${escapeHtml(item.description)}">Editar</button>
+                <button class="btn small danger" type="button" data-delete-tx="${item.kind}:${escapeHtml(item.id)}" aria-label="Excluir ${escapeHtml(item.description)}">Excluir</button></div>
+            </div>`).join("") || '<p class="empty">Ainda não há lançamentos neste mês.</p>'}</div></section>
+        </div>`;
+      const kindSelect = $("#tx-kind");
+      const categorySelect = $("#tx-category");
+      function updateKind() {
+        const isIncome = kindSelect.value === "income";
+        categorySelect.innerHTML = optionList(isIncome ? incomeCategories : expenseCategories);
+        ["#tx-payment-field", "#tx-status-field", "#tx-paid-field"].forEach(selector => $(selector).classList.toggle("hidden", isIncome));
+      }
+      kindSelect.addEventListener("change", updateKind);
+      updateKind();
+      if (editingTransaction) {
+        kindSelect.value = editingTransaction.kind;
+        updateKind();
+        $("#tx-id").value = editingTransaction.id;
+        $("#tx-date").value = editingTransaction.date;
+        $("#tx-description").value = editingTransaction.description;
+        $("#tx-amount").value = editingTransaction.amount;
+        categorySelect.value = editingTransaction.category;
+        $("#tx-frequency").value = editingTransaction.frequency || "Único";
+        $("#tx-notes").value = editingTransaction.notes || "";
+        if (editingTransaction.kind === "expense") {
+          $("#tx-payment").value = editingTransaction.payment_method;
+          $("#tx-status").value = editingTransaction.status;
+          $("#tx-paid").value = editingTransaction.paid_amount || 0;
+        }
+      }
+      $("#transaction-form").addEventListener("submit", event => runAction(async () => {
+        event.preventDefault();
+        const kind = kindSelect.value;
+        const amount = Number($("#tx-amount").value);
+        const status = $("#tx-status").value;
+        const payload = {
+          date: $("#tx-date").value,
+          description: $("#tx-description").value.trim(),
+          amount,
+          category: categorySelect.value,
+          frequency: $("#tx-frequency").value,
+          recurring: $("#tx-frequency").value !== "Único",
+          notes: $("#tx-notes").value.trim() || null
+        };
+        if (!payload.description || !payload.date || !Number.isFinite(amount) || amount <= 0) {
+          showNotice(appNotice, "Informe uma descrição, data e valor maior que zero.", "error");
+          return;
+        }
+        const id = $("#tx-id").value || null;
+        if (kind === "expense") Object.assign(payload, {
+          payment_method: $("#tx-payment").value,
+          status,
+          paid_amount: status === "Pago" && Number($("#tx-paid").value) === 0 ? amount : Number($("#tx-paid").value)
+        });
+        await saveRow(kind === "income" ? "incomes" : "expenses", payload, id);
+        editingTransaction = null;
+        showNotice(appNotice, "Lançamento salvo.", "success");
+        await renderFinances();
+      }));
+      $("[data-cancel-edit]")?.addEventListener("click", () => { editingTransaction = null; renderFinances(); });
+      content.querySelectorAll("[data-edit-tx]").forEach(button => button.addEventListener("click", () => runAction(async () => {
+        const [kind, id] = button.dataset.editTx.split(":");
+        editingTransaction = items.find(item => item.kind === kind && String(item.id) === id);
+        await renderFinances();
+        content.scrollIntoView({ behavior: "smooth", block: "start" });
+      })));
+      content.querySelectorAll("[data-delete-tx]").forEach(button => button.addEventListener("click", () => runAction(async () => {
+        if (!confirm("Excluir este lançamento?")) return;
+        const [kind, id] = button.dataset.deleteTx.split(":");
+        await deleteRow(kind === "income" ? "incomes" : "expenses", id);
+        showNotice(appNotice, "Lançamento excluído.", "success");
+        await renderFinances();
+      })));
+    }
+
+    async function renderTasks() {
+      const tasks = await rows("tasks", "*", "due_date");
+      const open = tasks.filter(task => task.status !== "Concluída");
+      const completed = tasks.filter(task => task.status === "Concluída");
+      const overdue = open.filter(task => task.due_date && task.due_date < today());
+      content.innerHTML = `
+        <div class="hero"><h2>Minhas tarefas ✅</h2><p>Organize o que precisa ser feito e acompanhe seus prazos.</p></div>
+        <div class="grid metrics">
+          <div class="metric"><span class="label">Em aberto</span><strong>${open.length}</strong></div>
+          <div class="metric"><span class="label">Atrasadas</span><strong class="negative">${overdue.length}</strong></div>
+          <div class="metric"><span class="label">Concluídas</span><strong>${completed.length}</strong></div>
+          <div class="metric"><span class="label">Total</span><strong>${tasks.length}</strong></div>
+        </div>
+        <div class="grid two-col">
+          <section class="card"><h3>Nova tarefa</h3><form id="task-form" class="form-grid">
+            <div class="field full"><label for="task-title">Tarefa</label><input id="task-title" maxlength="160" required placeholder="Ex.: Pagar conta de luz"></div>
+            <div class="field"><label for="task-date">Prazo (opcional)</label><input id="task-date" type="date"></div>
+            <div class="field"><label for="task-status">Status</label><select id="task-status"><option>Pendente</option><option>Agendada</option></select></div>
+            <div class="field full"><button class="btn primary" type="submit">Adicionar tarefa</button></div>
+          </form></section>
+          <section class="card"><h3>Lista de tarefas</h3><div class="list">${tasks.sort((a, b) => (a.due_date || "9999").localeCompare(b.due_date || "9999")).map(task => `
+            <div class="list-item"><div><strong>${escapeHtml(task.title)}</strong><p>${task.due_date ? `Prazo: ${escapeHtml(task.due_date)}` : "Sem prazo"} · <span class="badge">${escapeHtml(task.status)}</span></p></div>
+              <div class="item-actions"><button class="btn small" type="button" data-toggle-task="${escapeHtml(task.id)}">${task.status === "Concluída" ? "Reabrir" : "Concluir"}</button><button class="btn small danger" type="button" data-delete-task="${escapeHtml(task.id)}">Excluir</button></div>
+            </div>`).join("") || '<p class="empty">Você ainda não tem tarefas cadastradas.</p>'}</div></section>
+        </div>`;
+      $("#task-form").addEventListener("submit", event => runAction(async () => {
+        event.preventDefault();
+        const title = $("#task-title").value.trim();
+        if (!title) return;
+        const { error } = await supabase.from("tasks").insert({ user_id: currentUser.id, title, due_date: $("#task-date").value || null, status: $("#task-status").value });
+        if (error) throw error;
+        showNotice(appNotice, "Tarefa adicionada.", "success");
+        await renderTasks();
+      }));
+      content.querySelectorAll("[data-toggle-task]").forEach(button => button.addEventListener("click", () => runAction(async () => {
+        const task = tasks.find(item => String(item.id) === button.dataset.toggleTask);
+        const { error } = await supabase.from("tasks").update({ status: task.status === "Concluída" ? "Pendente" : "Concluída" }).eq("id", task.id).eq("user_id", currentUser.id);
+        if (error) throw error;
+        await renderTasks();
+      })));
+      content.querySelectorAll("[data-delete-task]").forEach(button => button.addEventListener("click", () => runAction(async () => {
+        if (!confirm("Excluir esta tarefa?")) return;
+        await deleteRow("tasks", button.dataset.deleteTask);
+        await renderTasks();
+      })));
+    }
+
+    async function renderHabits() {
+      const habits = await supabase.from("habits").select("*").eq("user_id", currentUser.id).eq("active", true).order("created_at");
+      if (habits.error) throw habits.error;
+      const date = $("#habit-date")?.value || today();
+      const { data: logs, error } = await supabase.from("habit_logs").select("*").eq("user_id", currentUser.id).eq("date", date);
+      if (error) throw error;
+      const completedIds = new Set((logs || []).filter(log => log.completed).map(log => log.habit_id));
+      const habitList = habits.data || [];
+      content.innerHTML = `
+        <div class="hero"><h2>Minhas rotinas 🌿</h2><p>Pequenos passos, acompanhados com leveza.</p></div>
+        <section class="card" style="margin-top:1rem"><h3>Acompanhe seu dia</h3>
+          <div class="field" style="max-width:240px;margin-bottom:1rem"><label for="habit-date">Data</label><input id="habit-date" type="date" value="${escapeHtml(date)}"></div>
+          <p>${completedIds.size} de ${habitList.length} concluídas</p><div class="progress"><span style="width:${habitList.length ? completedIds.size / habitList.length * 100 : 0}%"></span></div>
+          <div class="list" style="margin-top:1rem">${habitList.map(habit => `<label class="list-item" style="cursor:pointer"><span><strong>${escapeHtml(habit.icon)} ${escapeHtml(habit.name)}</strong></span><input type="checkbox" data-habit="${escapeHtml(habit.id)}" ${completedIds.has(habit.id) ? "checked" : ""} style="width:22px;min-height:22px"></label>`).join("") || '<p class="empty">Adicione sua primeira rotina abaixo.</p>'}</div>
+        </section>
+        <section class="card" style="margin-top:1rem"><h3>Adicionar rotina</h3><form id="habit-form" class="form-grid">
+          <div class="field"><label for="habit-name">Nome</label><input id="habit-name" maxlength="100" required placeholder="Ex.: Beber água"></div>
+          <div class="field"><label for="habit-icon">Ícone</label><select id="habit-icon">${optionList(["💧", "📚", "🏃", "🧘", "🌙", "🥗", "✨", "📝"])}</select></div>
+          <div class="field full"><button class="btn primary" type="submit">Adicionar rotina</button></div>
+        </form></section>`;
+      $("#habit-date").addEventListener("change", renderHabits);
+      content.querySelectorAll("[data-habit]").forEach(checkbox => checkbox.addEventListener("change", () => runAction(async () => {
+        const { error: saveError } = await supabase.from("habit_logs").upsert({
+          user_id: currentUser.id,
+          habit_id: checkbox.dataset.habit,
+          date: $("#habit-date").value,
+          completed: checkbox.checked
+        }, { onConflict: "user_id,habit_id,date" });
+        if (saveError) throw saveError;
+        await renderHabits();
+      })));
+      $("#habit-form").addEventListener("submit", event => runAction(async () => {
+        event.preventDefault();
+        const name = $("#habit-name").value.trim();
+        if (!name) return;
+        const { error: saveError } = await supabase.from("habits").insert({ user_id: currentUser.id, name, icon: $("#habit-icon").value });
+        if (saveError) throw saveError;
+        showNotice(appNotice, "Rotina adicionada.", "success");
+        await renderHabits();
+      }));
+    }
+
+    if (!configured) {
+      $("#config-warning").classList.remove("hidden");
+      $("#auth-submit").disabled = true;
+    } else {
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") recoveryMode = true;
+        queueMicrotask(() => setAuthenticated(session?.user || null));
+      });
+      const { data, error } = await supabase.auth.getSession();
+      if (error) showNotice(authNotice, error.message, "error");
+      setAuthenticated(data.session?.user || null);
+    }
+  </script>
+</body>
+
+</html>
